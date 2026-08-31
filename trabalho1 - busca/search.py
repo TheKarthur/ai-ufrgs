@@ -131,7 +131,23 @@ def breadthFirstSearch(problem):
 def uniformCostSearch(problem):
     """Search the node of least total cost first."""
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    queue = util.PriorityQueue()
+    queue.push((problem.getStartState(), [], 0), 0)
+    visitedStates = set()
+
+    while not queue.isEmpty():
+        state, actions, cost = queue.pop()
+
+        if problem.isGoalState(state):
+            return actions
+
+        if state not in visitedStates:
+            visitedStates.add(state)
+            for successor, action, stepCost in problem.getSuccessors(state):
+                if successor not in visitedStates:
+                    queue.push((successor, actions + [action], cost + stepCost), cost + stepCost)
+                    
+    return []
 
 def nullHeuristic(state, problem=None):
     """
