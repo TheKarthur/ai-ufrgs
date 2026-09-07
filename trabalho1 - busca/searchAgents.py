@@ -287,6 +287,7 @@ class CornersProblem(search.SearchProblem):
         self._expanded = 0 # DO NOT CHANGE; Number of search nodes expanded
         # Please add any code here which you would like to use
         # in initializing the problem
+        # Estado do problema: (posição_atual, tupla_de_cantos_visitados)
         "*** YOUR CODE HERE ***"
 
     def getStartState(self):
@@ -294,15 +295,23 @@ class CornersProblem(search.SearchProblem):
         Returns the start state (in your state space, not the full Pacman state
         space)
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        # Estado inicial: (posição_pacman, (canto0_visitado, canto1_visitado, canto2_visitado, canto3_visitado))
+        visited = []
+        for corner in self.corners:
+            if self.startingPosition == corner:
+                visited.append(True)
+            else:
+                visited.append(False)
+
+        return (self.startingPosition, tuple(visited))
 
     def isGoalState(self, state):
         """
         Returns whether this search state is a goal state of the problem.
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        # É objetivo quando todos os cantos foram visitados (todos True)
+        position, visited = state
+        return all(visited)
 
     def getSuccessors(self, state):
         """
@@ -315,7 +324,10 @@ class CornersProblem(search.SearchProblem):
             is the incremental cost of expanding to that successor
         """
 
+        position, visited = state
+        x, y = position
         successors = []
+
         for action in [Directions.NORTH, Directions.SOUTH, Directions.EAST, Directions.WEST]:
             # Add a successor state to the successor list if the action is legal
             # Here's a code snippet for figuring out whether a new position hits a wall:
@@ -324,10 +336,27 @@ class CornersProblem(search.SearchProblem):
             #   nextx, nexty = int(x + dx), int(y + dy)
             #   hitsWall = self.walls[nextx][nexty]
 
-            "*** YOUR CODE HERE ***"
+            dx, dy = Actions.directionToVector(action)
+            nextx, nexty = int(x + dx), int(y + dy)
+
+            # Se não houver parede na próxima posição, calcula o novo estado
+            if not self.walls[nextx][nexty]:
+                next_position = (nextx, nexty)
+
+                # Atualiza a lista de cantos visitados
+                next_visited = list(visited)
+                for i in range(len(self.corners)):
+                    if next_position == self.corners[i]:
+                        next_visited[i] = True
+
+                next_state = (next_position, tuple(next_visited))
+                successors.append((next_state, action, 1))
 
         self._expanded += 1 # DO NOT CHANGE
         return successors
+
+
+
 
     def getCostOfActions(self, actions):
         """
