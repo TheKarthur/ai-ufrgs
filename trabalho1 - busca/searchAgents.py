@@ -528,10 +528,93 @@ def foodHeuristic(state, problem):
     value, try: problem.heuristicInfo['wallCount'] = problem.walls.count()
     Subsequent calls to this heuristic can access
     problem.heuristicInfo['wallCount']
+
+    ---
+
+    Heurística consistente e admissível para o FoodSearchProblem.
+
+    Combina o custo da Árvore Geradora Mínima (MST) calculada exclusivamente sobre
+    as comidas restantes com a menor distância de labirinto do Pacman até a comida
+    mais próxima:
+
+        h(state) = MST(food_list) + min_{f em food_list} mazeDistance(Pacman, f)
+
+    Demonstração de Admissibilidade e Consistência:
+    - O Pacman deve caminhar até pelo menos uma comida (custo >= min_dist).
+    - A partir dessa comida, o caminho restante para visitar todas as outras comidas
+      é uma árvore geradora do conjunto de comidas, cujo custo é >= MST(food_list).
+    - Não incluir a posição do Pacman diretamente na MST evita que a posição atue
+      como nó de junção de grau > 1, o que violava a consistência ao mover 1 passo.
     """
-    position, foodGrid = state
-    "*** YOUR CODE HERE ***"
-    return 0
+    pacman_position, food_grid = state
+    food_list = food_grid.asList()
+
+    # Caso base: sem comidas restantes
+    if not food_list:
+        return 0
+
+    # Cache de distâncias reais do labirinto (reutilizado entre chamadas do A*)
+    if 'dist_cache' not in problem.heuristicInfo:
+        problem.heuristicInfo['dist_cache'] = {}
+    dist_cache = problem.heuristicInfo['dist_cache']
+
+    def get_maze_dist(p1, p2):
+        if p1 == p2:
+            return 0
+        pair = (min(p1, p2), max(p1, p2))
+        if pair not in dist_cache:
+            dist_cache[pair] = mazeDistance(p1, p2, problem.startingGameState)
+        return dist_cache[pair]
+
+    # Menor distância de labirinto do Pacman até qualquer comida
+    min_dist_to_food = min(get_maze_dist(pacman_position, food) for food in food_list)
+
+    # Custo da Árvore Geradora Mínima (MST) sobre todas as comidas restantes
+    mst_cost = computeMST(food_list, get_maze_dist)
+
+    return min_dist_to_food + mst_cost
+
+
+def computeMST(nodes, get_distance):
+    """
+    Calcula o custo total da Árvore Geradora Mínima (MST) para uma lista de nós
+    utilizando o Algoritmo de Prim.
+    """
+    num_nodes = len(nodes)
+    if num_nodes <= 1:
+        return 0
+
+    visited = [False] * num_nodes
+    min_edge = [float('inf')] * num_nodes
+    min_edge[0] = 0
+    total_cost = 0
+
+    for _ in range(num_nodes):
+        # Encontra o nó não visitado com a menor aresta para a MST
+        u = -1
+        min_val = float('inf')
+        for i in range(num_nodes):
+            if not visited[i] and min_edge[i] < min_val:
+                min_val = min_edge[i]
+                u = i
+
+        if u == -1:
+            break
+
+        visited[u] = True
+        total_cost += min_val
+
+        # Atualiza a distância mínima para os vizinhos não visitados
+        for v in range(num_nodes):
+            if not visited[v]:
+                dist = get_distance(nodes[u], nodes[v])
+                if dist < min_edge[v]:
+                    min_edge[v] = dist
+
+    return total_cost
+
+
+
 
 class ClosestDotSearchAgent(SearchAgent):
     "Search for all food using a sequence of searches"
