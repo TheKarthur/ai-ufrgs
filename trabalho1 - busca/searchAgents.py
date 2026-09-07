@@ -41,6 +41,7 @@ import util
 import time
 import search
 
+
 class GoWestAgent(Agent):
     "An agent that goes West until it can't."
 
@@ -289,6 +290,8 @@ class CornersProblem(search.SearchProblem):
         # in initializing the problem
         # Estado do problema: (posição_atual, tupla_de_cantos_visitados)
         "*** YOUR CODE HERE ***"
+        self.startingGameState = startingGameState
+        self.heuristicInfo = {}
 
     def getStartState(self):
         """
@@ -389,7 +392,52 @@ def cornersHeuristic(state, problem):
     walls = problem.walls # These are the walls of the maze, as a Grid (game.py)
 
     "*** YOUR CODE HERE ***"
-    return 0 # Default to trivial solution
+    position, visited = state
+
+    # usa cache para armazenar distâncias entre pontos, evitando cálculos repetidos
+    if 'distCache' not in problem.heuristicInfo:
+        problem.heuristicInfo['distCache'] = {}
+    cache = problem.heuristicInfo['distCache']
+
+    # calcula a distância entre dois pontos usando mazeDistance, com cache
+    def dist(a, b):
+        if a <= b:
+            key = (a, b)
+        else:
+            key = (b, a)
+
+        if key not in cache:
+            cache[key] = mazeDistance(a, b, problem.startingGameState)
+        return cache[key]
+
+    # gera todas as permutações possíveis dos cantos não visitados
+    def gerarOrdens(pontos):
+        # caso base
+        if len(pontos) <= 1:
+            return [pontos]
+
+        ordens = []
+        for i in range(len(pontos)):
+            escolhido = pontos[i]
+            resto = pontos[:i] + pontos[i+1:]  # todos, menos o escolhido
+            for sub_ordem in gerarOrdens(resto):
+                ordens.append([escolhido] + sub_ordem)
+        return ordens
+
+    unvisited = [corners[i] for i in range(len(corners)) if not visited[i]]
+    if not unvisited:
+        return 0
+
+    # calcula a distância mínima para visitar todos os cantos não visitados
+    # entre todas as permutações possíveis
+    best = float('inf')
+    for ordem in gerarOrdens(unvisited):
+        total = dist(position, ordem[0])
+        for i in range(len(ordem) - 1):
+            total += dist(ordem[i], ordem[i + 1])
+        best = min(best, total)
+
+    return best
 
 class AStarCornersAgent(SearchAgent):
     "A SearchAgent for FoodSearchProblem using A* and your foodHeuristic"
