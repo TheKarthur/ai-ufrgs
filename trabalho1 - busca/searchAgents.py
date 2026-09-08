@@ -645,7 +645,26 @@ class ClosestDotSearchAgent(SearchAgent):
         problem = AnyFoodSearchProblem(gameState)
 
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        def bfs(problem):
+            queue = util.Queue()
+            start_state = problem.getStartState()
+            queue.push((start_state, []))  # (state, path)
+            visited = set()
+
+            while not queue.isEmpty():
+                state, path = queue.pop()
+
+                if problem.isGoalState(state):
+                    return path
+
+                if state not in visited:
+                    visited.add(state)
+
+                    for successor, action, stepCost in problem.getSuccessors(state):
+                        new_path = path + [action]
+                        queue.push((successor, new_path))
+        
+        return bfs(problem)
 
 class AnyFoodSearchProblem(PositionSearchProblem):
     """
@@ -681,8 +700,11 @@ class AnyFoodSearchProblem(PositionSearchProblem):
         x,y = state
 
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
-
+        if self.food[x][y]:
+            return True
+        else:
+            return False
+            
 def mazeDistance(point1, point2, gameState):
     """
     Returns the maze distance between any two points, using the search functions
