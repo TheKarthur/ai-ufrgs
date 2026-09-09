@@ -139,7 +139,7 @@ python autograder.py -q q7
 ```
 
 ## 4. Uso de ferramentas de IA
-Usamos Inteligência Artificial em alguns pontos específicos do trabalho:
+Usamos Inteligência Artificial (Claude e ChatGPT) em alguns pontos específicos do trabalho:
 
 - Para compreender melhor os problemas resultantes das heurísticas e depurar por que a versão inicial da `cornersHeuristic` (baseada em MST) passava no primeiro critério mas falhava no segundo.
 - Para entender por que a heurística da Tarefa 7 não passava no teste de consistência (a parte da MST com o Pacman incluído).
