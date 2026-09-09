@@ -110,7 +110,7 @@ python autograder.py -q q6
 ```
 
 ### Heurística Implementada em foodHeuristic
-Essa foi a parte mais chata do trabalho. Nessa questão, o objetivo é o Pacman comer todas as comidas do mapa no menor número de passos possível.
+Essa foi a parte mais complicada do trabalho. Nessa questão, o objetivo é o Pacman comer todas as comidas do mapa no menor número de passos possível.
 
 Nossa primeira ideia foi montar uma Árvore Geradora Mínima (MST, com Prim) incluindo a posição do Pacman junto com todas as comidas restantes como vértices, usando a distância real de labirinto (`mazeDistance`, calculada via BFS) como peso das arestas. Fazia sentido na teoria, porém o autograder reprovou nos testes de consistência e nós não entendíamos muito bem o porquê, já que o caminho parecia correto.
 
